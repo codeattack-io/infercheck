@@ -2,7 +2,7 @@ name: Renovate
 
 on:
   schedule:
-    - cron: "0 7 * * 1"
+    - cron: "0 1 * * *"
   issues:
     types: [edited]
   pull_request_target:
@@ -23,6 +23,9 @@ on:
 concurrency:
   group: renovate
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   renovate:
