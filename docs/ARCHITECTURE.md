@@ -147,12 +147,15 @@ Commands that write to the database (`sync:models` without `--dry-run`, `db:migr
 1. `migrate`: `bun run db:migrate` against the production database (`environment: production`).
 2. `deploy`: `vercel deploy --prod`, only after `migrate` succeeded.
 
-**`renovate.yml`** runs self-hosted Renovate every Monday 07:00 UTC, on edits of the dependency dashboard issue or Renovate pull requests, and on manual dispatch. It authenticates as a GitHub App (variable `RENOVATE_APP_CLIENT_ID`, secret `RENOVATE_APP_PRIVATE_KEY`). `.github/renovate.json` configures it:
+**`renovate.yml`** runs self-hosted Renovate every night at 01:00 UTC, on edits of the dependency dashboard issue or Renovate pull requests, and on manual dispatch. It authenticates as a GitHub App (variable `RENOVATE_APP_CLIENT_ID`, secret `RENOVATE_APP_PRIVATE_KEY`). `.github/renovate.json` configures it:
 
-- Patch, minor, pin and digest updates automerge once checks pass; major updates need manual review.
-- `minimumReleaseAge` of 3 days; lockfile maintenance and vulnerability alerts automerge.
+- New branches open only on Monday before 08:00 (Europe/Berlin); the nightly runs rebase open pull requests and merge the green ones.
+- Patch, minor, pin and digest updates automerge once checks pass, except Drizzle minors; majors and Drizzle minors wait for the weekly dependency-care pass.
+- `minimumReleaseAge` of 3 days; lockfile maintenance and vulnerability alerts automerge, vulnerability alerts at any time.
 - Grouping: all patch updates, Next.js/React, Drizzle, AI SDK, Sentry, TypeScript and types.
 - Version caps for `eslint` (below 10), `typescript` (below 6.1) and `dotenv-expand`, each with its reason in the rule.
+
+Two scheduled agent passes do the rest (see `## Dependency care` in `AGENTS.md`): a weekly pass on Tuesday night reviews and merges the Renovate pull requests left open, a monthly pass on the 2nd covers runtimes, pins, audits and the Renovate machinery itself. Whatever needs a decision gets the label `needs-decision` and a comment with numbered questions.
 
 ## Scripts
 
