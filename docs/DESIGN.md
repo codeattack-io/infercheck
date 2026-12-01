@@ -238,11 +238,11 @@ One white block (radius 10px, 1px border, faint shadow), labelled "Search and fi
 - Pressed chip: `--color-accent` fill and border, white text. Chips are toggle buttons with `aria-pressed`; at most one
   is active; pressing the active one clears it.
 
-| Preset      | Requires                     |
-| ----------- | ---------------------------- |
-| Strict EU   | EU only, DPA, no training    |
-| EU + SCCs   | DPA, SCCs, no training       |
-| No Training | no training on customer data |
+| Preset      | Requires                          |
+| ----------- | --------------------------------- |
+| Strict EU   | EU only, DPA, no training         |
+| EU + SCCs   | DPA, SCCs or EU only, no training |
+| No Training | no training on customer data      |
 
 - "Custom" has a 10px chevron after its label and `aria-expanded` / `aria-controls`. It opens the custom panel under the
   refine row: 1px dashed top border, padding 4px 14px 14px, four checkboxes (18px, `accent-color` accent) with 15px
@@ -395,9 +395,10 @@ A `<time datetime>` with the review status, never in table rows:
 - The disclaimer is a paragraph with `role="note"`, `max-width: 72ch`, 12px below it: "This directory provides sourced
   information about AI providers' data practices. It is not legal advice. Always verify directly with the provider and
   consult legal counsel for compliance decisions."
-- One wrapping line, items separated by "·", gaps 6px × 10px: "Data licensed under CC BY-NC-SA 4.0 · Code under MIT ·
-  About · Imprint · Privacy · GitHub". Links muted with underline. Below 768px the data licence, the code licence and the
-  links each take their own line, without a "·" between them.
+- One wrapping line, items separated by "·", gaps 6px × 10px: "Data licensed under CC BY-NC-SA 4.0 · Code under MIT · A
+  project by CodeAttack · About · Imprint · Privacy · GitHub". "CodeAttack" links to codeattack.io in the page's locale.
+  Links muted with underline. Below 1024px the links take their own line; below 768px the data licence, the code
+  licence and the CodeAttack line do too, without a "·" between them.
 
 ---
 
@@ -461,6 +462,9 @@ Models (26)
 
 - `h1` as everywhere; 720px text column; body 16px / 1.6 `--color-text-secondary`; `h2` 20px / 600 primary with 32px
   above; links `--color-link`; call-to-action buttons in the primary button style.
+- About page: after "Who's behind it", one CodeAttack card (`aside`, card style, 15px text). A 13px / 600 muted label
+  "A note from the maker", a 17px / 600 `h2`, three short paragraphs, then the primary button "Visit codeattack.io" and
+  the secondary button "Get in touch", both to the page's locale. No other page shows CodeAttack apart from the footer.
 
 ---
 
@@ -580,7 +584,7 @@ for at most 3s. Expanded rows and the number of loaded rows are not part of the 
 
 The editorial copy (summaries, notes, About page) should sound like:
 
-- A senior developer who works in enterprise IT and has read a lot of DPAs
+- A senior developer who builds AI solutions for EU companies and has read a lot of DPAs
 - Direct. No hedging where it isn't needed.
 - Plain words for compliance jargon the first time it appears (e.g. "Standard Contractual Clauses (SCCs)")
 - Willing to say "this provider's DPA is weak" or "this claim is unverified" — the site's value is honesty

@@ -3,8 +3,11 @@
   "extends": ["config:recommended"],
   "baseBranchPatterns": ["main"],
 
+  "timezone": "Europe/Berlin",
+  "schedule": ["* 0-7 * * 1"],
+
   "prConcurrentLimit": 5,
-  "prHourlyLimit": 2,
+  "prHourlyLimit": 0,
 
   "labels": ["dependencies"],
   "assignees": ["carlonoelle"],
@@ -16,11 +19,12 @@
 
   "lockFileMaintenance": {
     "enabled": true,
-    "automerge": true
+    "automerge": true,
+    "schedule": ["* 0-7 * * 1"]
   },
 
   "vulnerabilityAlerts": {
-    "schedule": null,
+    "schedule": ["at any time"],
     "minimumReleaseAge": null,
     "labels": ["dependencies", "security"],
     "automerge": true
@@ -83,7 +87,13 @@
       "automerge": true
     },
     {
-      "description": "Major updates always need a manual review",
+      "description": "Drizzle minors stay open for the weekly dependency-care pass: on 0.x a minor can change migration generation or ORM behaviour",
+      "matchPackageNames": ["drizzle-orm", "drizzle-kit"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": false
+    },
+    {
+      "description": "Major updates wait for the weekly dependency-care pass",
       "matchUpdateTypes": ["major"],
       "automerge": false,
       "labels": ["dependencies", "major"]
