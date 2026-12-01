@@ -106,8 +106,12 @@ Providers served by their own adapter (Mistral, Scaleway, Bedrock, …) are deli
 
 ## Caching and freshness
 
-- Every read in `src/lib/models.ts` is a `"use cache"` function with `cacheLife("hours")` (revalidate after 1 hour, expire after 1 day) and `cacheTag("models")`.
-- The cron route marks tag `models` stale after a sync (`revalidateTag("models", "max")`); the next request regenerates the pages. `bun run sync:models` run from a shell does not invalidate the cache, so those changes appear after the `cacheLife` revalidation.
+- `getActiveModels` in `src/lib/models.ts` reads every active row in one query. It is a `"use cache: remote"` function (on Vercel: Runtime Cache, shared by all instances of a deployment) with `cacheLife("max")` and `cacheTag("models")`.
+- The exported reads (`getCatalogModels`, `getModelsByProvider`, `getModelOffers`, `getCanonicalModelIds`, `getModelCountsByProvider`) are `"use cache"` functions with the same profile and tag that filter, sort and count that result in memory. An unknown model id or provider slug therefore costs no query.
+- Pages and the sitemap inherit `max`: revalidate after 30 days, expire after 1 year. Model data changes reach them only through tag `models` or a new deployment.
+- The cron route marks tag `models` stale after a sync (`revalidateTag("models", "max")`). Each page is served stale once and regenerates in the background; the first regeneration refills the remote entry with one query, the rest read it from the cache.
+- `bun run sync:models` run from a shell does not invalidate the cache; its changes appear after the next cron run that revalidates, or the next deployment.
+- Remote cache entries are keyed by build, so the first renders after a deployment read the database once more.
 - `generateStaticParams` and the sitemap read the model table at build time, so `next build` needs a reachable database.
 - The home page ships the full model list to the browser. `ModelBrowser` and `ModelTable` search with Fuse.js, filter and sort on the client, and keep the state in the URL query string through the History API (`src/lib/url-state.ts`). Changing it does not request the server.
 
@@ -143,12 +147,15 @@ Commands that write to the database (`sync:models` without `--dry-run`, `db:migr
 1. `migrate`: `bun run db:migrate` against the production database (`environment: production`).
 2. `deploy`: `vercel deploy --prod`, only after `migrate` succeeded.
 
-**`renovate.yml`** runs self-hosted Renovate every Monday 07:00 UTC, on edits of the dependency dashboard issue or Renovate pull requests, and on manual dispatch. It authenticates as a GitHub App (variable `RENOVATE_APP_CLIENT_ID`, secret `RENOVATE_APP_PRIVATE_KEY`). `.github/renovate.json` configures it:
+**`renovate.yml`** runs self-hosted Renovate every night at 01:00 UTC, on edits of the dependency dashboard issue or Renovate pull requests, and on manual dispatch. It authenticates as a GitHub App (variable `RENOVATE_APP_CLIENT_ID`, secret `RENOVATE_APP_PRIVATE_KEY`). `.github/renovate.json` configures it:
 
-- Patch, minor, pin and digest updates automerge once checks pass; major updates need manual review.
-- `minimumReleaseAge` of 3 days; lockfile maintenance and vulnerability alerts automerge.
+- New branches open only on Monday before 08:00 (Europe/Berlin); the nightly runs rebase open pull requests and merge the green ones.
+- Patch, minor, pin and digest updates automerge once checks pass, except Drizzle minors; majors and Drizzle minors wait for the weekly dependency-care pass.
+- `minimumReleaseAge` of 3 days; lockfile maintenance and vulnerability alerts automerge, vulnerability alerts at any time.
 - Grouping: all patch updates, Next.js/React, Drizzle, AI SDK, Sentry, TypeScript and types.
 - Version caps for `eslint` (below 10), `typescript` (below 6.1) and `dotenv-expand`, each with its reason in the rule.
+
+Two scheduled agent passes do the rest (see `## Dependency care` in `AGENTS.md`): a weekly pass on Tuesday night reviews and merges the Renovate pull requests left open, a monthly pass on the 2nd covers runtimes, pins, audits and the Renovate machinery itself. Whatever needs a decision gets the label `needs-decision` and a comment with numbered questions.
 
 ## Scripts
 
