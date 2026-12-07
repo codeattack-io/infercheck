@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.129",
-    "@aws-sdk/client-bedrock": "^3.1121.0",
+    "@aws-sdk/client-bedrock": "^3.1184.0",
     "@neondatabase/serverless": "^1.1.0",
     "@sentry/nextjs": "^10.72.0",
     "ai": "^7.1.0",
