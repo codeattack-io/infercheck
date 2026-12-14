@@ -1,0 +1,62 @@
+{
+  "slug": "nextbit",
+  "name": "Nextbit",
+  "type": "api_provider",
+  "website": "https://www.nextbit256.com",
+  "apiDocsUrl": "https://www.nextbit256.com/en/docs",
+  "compliance": {
+    "headquarters": "ES",
+    "dataResidency": {
+      "regions": [
+        "EU"
+      ],
+      "euOnly": true,
+      "dataLeavesEuAtInference": false,
+      "euRegionDetails": "EU-only processing requires the EU Endpoint (https://eu.api.nextbit256.com/v1), where model inference is performed exclusively on servers located within the European Union: Nextbit-owned servers in its own data centre or colocation facilities, and servers of third-party cloud infrastructure providers for models not served on Nextbit-owned servers. The EU Endpoint serves 7 of the 12 models in the catalogue (December 2026), labelled \"EU\" in the website model catalogue. The default Global Endpoint (https://api.nextbit256.com/v1) serves the whole catalogue, including the seven \"EU\" models, and Nextbit's terms make no EU-location commitment for any request sent to it: inference may run on third-party cloud infrastructure providers' nodes located outside the EEA. The five models available only there are labelled \"Multi\". For both endpoints, API traffic is received by an API gateway hosted within the European Union, which handles request content only transiently and does not store it. The customer's choice of endpoint for each request is its documented instruction as to the location of processing."
+    },
+    "dpa": {
+      "available": true,
+      "url": "https://www.nextbit256.com/en/docs/dpa",
+      "signedVia": "online_acceptance"
+    },
+    "dataUsage": {
+      "trainsOnCustomerData": false,
+      "optOutAvailable": false,
+      "retentionPolicy": "On the EU-only endpoint, zero data retention of request content: prompts, inputs and outputs are processed in memory and discarded once the request is completed, and are not written to persistent storage or logs. On the Global Endpoint, request content is not retained after the request is completed, save where retention is required by law, and then for no longer than 30 days. On both endpoints, Nextbit may keep a prompt cache of key-value tensors and a one-way hash (never request content in plain text or token identifiers), held on the serving infrastructure of the endpoint called and evicted automatically when capacity is needed or after a maximum retention period that is not specified. Request metadata without request content (timestamps, model, token counts, API key identifier, IP address) is kept for billing, security, service improvement and legal obligations, and account data and request metadata are deleted within 60 days of termination unless the law requires otherwise.",
+      "details": "Nextbit's Terms of Service (Section 5.3) and DPA (Section 6) state that Nextbit does not use request content to train, fine-tune, evaluate or otherwise develop any AI model; the Privacy Policy and DPA (Section 11) repeat the no-training commitment for both endpoints. Infrastructure providers performing inference are contractually bound not to use request content to train, fine-tune or otherwise develop any model (DPA Section 8)."
+    },
+    "subProcessors": {
+      "disclosed": false,
+      "url": "https://www.nextbit256.com/en/docs/dpa",
+      "includesEuEntities": null
+    },
+    "certifications": [],
+    "euAiAct": {
+      "status": "not_applicable",
+      "details": "The DPA (Section 14) and Terms of Service (Section 8.2) state that Nextbit acts solely as a technical operator of inference infrastructure and does not assume the obligations of a provider or deployer under the EU AI Act; customers are responsible for their own AI Act compliance. Nextbit's website states that it publishes model cards following Article 53 (licence, training-data summary, risk assessment) for its catalogue models."
+    },
+    "sccs": true,
+    "adequacyDecision": true
+  },
+  "pricingTier": "pay_per_use",
+  "lastVerified": "2026-12-14",
+  "verifiedBy": "ai_draft",
+  "sourceUrls": [
+    "https://www.nextbit256.com/en",
+    "https://www.nextbit256.com/en/docs",
+    "https://www.nextbit256.com/en/docs/zero-data-retention",
+    "https://www.nextbit256.com/en/docs/dpa",
+    "https://www.nextbit256.com/en/docs/terms-of-service",
+    "https://www.nextbit256.com/en/docs/privacy-policy",
+    "https://www.nextbit256.com/en/docs/information-security-policy",
+    "https://www.nextbit256.com/en/docs/legal-notice",
+    "https://www.nextbit256.com/en/inference/eu-compliance",
+    "https://www.nextbit256.com/en/models",
+    "https://api.nextbit256.com/v1/models",
+    "https://eu.api.nextbit256.com/v1/models",
+    "https://www.nextbit256.com/en/about",
+    "https://www.nextbit256.com/en/sovereignty",
+    "https://www.nextbit256.com/en/docs/models"
+  ],
+  "notes": "Nextbit (NEXTBIT 256, S.L.) is an independent Spanish AI inference provider based in Valencia, founded in 2021, with no parent company outside the EU (its website states that it has no US parent, subsidiary or controlling shareholder), serving open-weight models through an OpenAI- and Anthropic-compatible API. Infrastructure in Spain: Nextbit states that the models labelled \"EU\" are served from its own hardware in Spain, and the EU Endpoint's /v1/models response lists Spain (ES) as the data-centre country for all seven; contractually, EU Endpoint inference runs only on servers in the EU, which may include third-party cloud servers. The DPA lists sub-processor categories (a standby API gateway hosting provider used only on failover, EU and non-EEA cloud infrastructure, network connectivity, database hosting, payments and communication tools) but no named list, and states that Nextbit is not obliged to publish one; customers may request information about current sub-processors in writing, which Nextbit provides to the extent it is able to disclose it. Nextbit's primary API gateway runs on its own servers in an EU colocation facility; the standby gateway hosting provider and the cloud providers used for the EU Endpoint may be incorporated in, or have a parent company in, a third country including the United States, and any resulting transfers are covered by SCCs and, where applicable, the EU-US Data Privacy Framework. Global Endpoint processing outside the EEA relies on SCCs (Commission Implementing Decision (EU) 2021/914)."
+}
