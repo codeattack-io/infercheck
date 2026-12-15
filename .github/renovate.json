@@ -4,7 +4,7 @@
   "baseBranchPatterns": ["main"],
 
   "timezone": "Europe/Berlin",
-  "schedule": ["* 0-7 * * 1"],
+  "schedule": ["* * * * 1"],
 
   "prConcurrentLimit": 5,
   "prHourlyLimit": 0,
@@ -20,7 +20,7 @@
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true,
-    "schedule": ["* 0-7 * * 1"]
+    "schedule": ["* * * * 1"]
   },
 
   "vulnerabilityAlerts": {
@@ -31,6 +31,11 @@
   },
 
   "packageRules": [
+    {
+      "description": "Bump bun ranges: Renovate cannot do in-range lockfile updates for bun, so the default strategy drops every in-range update",
+      "matchManagers": ["bun"],
+      "rangeStrategy": "bump"
+    },
     {
       "description": "dotenv-expand tags a 1000.0.0 sentinel release as latest — stay on real semver",
       "matchPackageNames": ["dotenv-expand"],
