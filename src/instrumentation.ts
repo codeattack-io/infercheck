@@ -1,4 +1,5 @@
 import type { Instrumentation } from "next";
+import { dataCollection } from "@/lib/sentry";
 
 export async function register() {
   // GlitchTip is Sentry-protocol compatible — the DSN points at your self-hosted instance.
@@ -10,6 +11,7 @@ export async function register() {
     Sentry.init({
       dsn: process.env.SENTRY_DSN,
       environment: process.env.NODE_ENV,
+      dataCollection,
       // GlitchTip does not support Sentry's newer envelope endpoint — use the
       // classic store endpoint by disabling the transport compression quirks
       // that break self-hosted instances running older Sentry-compatible backends.
@@ -24,6 +26,7 @@ export async function register() {
     Sentry.init({
       dsn: process.env.SENTRY_DSN,
       environment: process.env.NODE_ENV,
+      dataCollection,
       tracesSampleRate: 0.1,
       debug: false,
     });
