@@ -1,0 +1,67 @@
+{
+  "slug": "greenpt",
+  "name": "GreenPT",
+  "type": "api_provider",
+  "website": "https://greenpt.com",
+  "apiDocsUrl": "https://docs.greenpt.ai",
+  "compliance": {
+    "headquarters": "NL",
+    "dataResidency": {
+      "regions": [
+        "EU",
+        "US"
+      ],
+      "euOnly": true,
+      "dataLeavesEuAtInference": false,
+      "euRegionDetails": "The default API base URL (https://api.greenpt.ai/v1) and https://api.eu.greenpt.ai/v1 both process inference in the EU. Sending a request to https://api.us.greenpt.ai/v1 explicitly selects US processing for supported models. Account, billing and usage data stay in the EU for both routes."
+    },
+    "dpa": {
+      "available": true,
+      "url": "https://docs.greenpt.ai/privacy/custom-dpa",
+      "signedVia": "custom_contract"
+    },
+    "dataUsage": {
+      "trainsOnCustomerData": false,
+      "optOutAvailable": false,
+      "retentionPolicy": "GreenPT processes API payloads and audio in memory without persistent storage. It keeps content-free error logs and monitoring metrics. The privacy policy specifies 90 days for usage logs. Billing statistics and token counts have a separate retention policy.",
+      "details": "GreenPT says it does not train models on API traffic. The web chat has separate history settings."
+    },
+    "subProcessors": {
+      "disclosed": true,
+      "url": "https://docs.greenpt.ai/privacy/processor",
+      "includesEuEntities": true
+    },
+    "certifications": [],
+    "euAiAct": {
+      "status": "unknown",
+      "details": null
+    },
+    "sccs": null,
+    "adequacyDecision": null
+  },
+  "pricingTier": "pay_per_use",
+  "lastVerified": "2026-12-27",
+  "verifiedBy": "ai_draft",
+  "sourceUrls": [
+    "https://docs.greenpt.ai/regions",
+    "https://docs.greenpt.ai/privacy/locations",
+    "https://docs.greenpt.ai/privacy/processor",
+    "https://docs.greenpt.ai/privacy/privacy-policy",
+    "https://docs.greenpt.ai/privacy/custom-dpa",
+    "https://docs.greenpt.ai/pricing",
+    "https://www.greenpt.com/privacy"
+  ],
+  "notes": "GreenPT BV is based in Utrecht, the Netherlands. The ISO 27001 certification referenced in the infrastructure documentation belongs to the hosting provider.",
+  "translations": {
+    "de": {
+      "notes": "GreenPT BV hat seinen Sitz in Utrecht in den Niederlanden. Die in der Infrastrukturdokumentation genannte ISO-27001-Zertifizierung bezieht sich auf den Hostinganbieter.",
+      "dataResidency": {
+        "euRegionDetails": "Sowohl die Standardadresse https://api.greenpt.ai/v1 als auch https://api.eu.greenpt.ai/v1 führen die Inferenz in der EU aus. Wer für unterstützte Modelle https://api.us.greenpt.ai/v1 aufruft, wählt ausdrücklich die Verarbeitung in den USA. Konto-, Abrechnungs- und Nutzungsdaten bleiben in beiden Fällen in der EU."
+      },
+      "dataUsage": {
+        "retentionPolicy": "GreenPT verarbeitet API-Inhalte und Audiodaten im Arbeitsspeicher, ohne sie dauerhaft zu speichern. Fehlerprotokolle und Monitoringdaten enthalten keine Inhalte. Für Nutzungsprotokolle nennt die Datenschutzerklärung 90 Tage. Für Abrechnungsstatistiken und Tokenzahlen gelten eigene Aufbewahrungsregeln.",
+        "details": "Laut GreenPT werden API-Daten nicht zum Trainieren von Modellen verwendet. Für den Chatverlauf in der Webanwendung gelten eigene Einstellungen."
+      }
+    }
+  }
+}
