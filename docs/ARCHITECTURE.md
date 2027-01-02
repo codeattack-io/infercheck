@@ -139,7 +139,7 @@ Commands that write to the database (`sync:models` without `--dry-run`, `db:migr
 
 **`ci.yml`** runs on pull requests only. Bun is pinned to one version.
 
-- `check`: `prettier --check .`, `eslint --max-warnings=0`, `tsc --noEmit`, `bun run validate`.
+- `check`: `prettier --check .`, `eslint --max-warnings=0`, `tsc --noEmit`, `bun run validate`, then two migration checks: `drizzle-kit generate` must write nothing, and `bun run check:migrations` must pass.
 - `build`: `bun run build` with `DATABASE_URL` set from `DATABASE_URL_DEV`. Skipped for pull requests from forks, which get no secrets.
 
 **`deploy.yml`** runs on pushes to `main` and on manual dispatch, with runs queued one after another instead of cancelled:
@@ -168,6 +168,7 @@ All run with Bun.
 | `bun run sync:models` / `sync:models:dry`                   | `scripts/sync-models.ts`         | Run the model sync, optionally `--provider=<adapter>`; the dry run only logs                                                                                       |
 | `bun run research:providers` / `research:provider <slug>`   | `scripts/research-providers.ts`  | Fill stub files with an AI-drafted compliance profile (`verifiedBy: "ai_draft"`)                                                                                   |
 | `bun run translate:providers` / `translate:provider <slug>` | `scripts/translate-providers.ts` | Write German translations of the free-text fields into `translations.de`                                                                                           |
+| `bun run check:migrations`                                  | `scripts/check-migrations.ts`    | Fail on a migration that drops, renames, retypes or requires a column, or rewrites data                                                                            |
 | `bun run db:generate`, `db:migrate`, `db:studio`            | `drizzle.config.ts`              | Drizzle Kit: generate migrations, apply them, browse the database                                                                                                  |
-| `scripts/gate fast`                                         | `scripts/gate`                   | `prettier --check .`, `eslint --max-warnings=0`, `tsc --noEmit`, `bun run validate`; no network, no database                                                       |
+| `scripts/gate fast`                                         | `scripts/gate`                   | `prettier --check .`, `eslint --max-warnings=0`, `tsc --noEmit`, `bun run validate`, `bun run check:migrations`; no network, no database                           |
 | `scripts/gate full`                                         | `scripts/gate`                   | `fast`, then `bun run build` against `DATABASE_URL_DEV` if set, otherwise `DATABASE_URL` (from `.env.local` if present); fails if the build logs `MISSING_MESSAGE` |
