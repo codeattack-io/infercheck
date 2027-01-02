@@ -155,7 +155,7 @@ Commands that write to the database (`sync:models` without `--dry-run`, `db:migr
 - Grouping: all patch updates, Next.js/React, Drizzle, AI SDK, Sentry, TypeScript and types.
 - Version caps for `eslint` (below 10), `typescript` (below 6.1) and `dotenv-expand`, each with its reason in the rule.
 
-Two scheduled agent passes do the rest (see `## Dependency care` in `AGENTS.md`): a weekly pass on Tuesday night reviews and merges the Renovate pull requests left open, a monthly pass on the 2nd covers runtimes, pins, audits and the Renovate machinery itself. Whatever needs a decision gets the label `needs-decision` and a comment with numbered questions.
+Two scheduled agent passes do the rest (see [dependency-care.md](dependency-care.md)): a weekly pass on Tuesday night reviews and merges the Renovate pull requests left open, a monthly pass on the 2nd covers runtimes, pins, audits and the Renovate machinery itself. Whatever needs a decision gets the label `needs-decision` and a comment with numbered questions.
 
 ## Scripts
 
