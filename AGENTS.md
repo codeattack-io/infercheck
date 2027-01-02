@@ -17,7 +17,7 @@ A neutral, multi-vendor directory of AI inference providers tagged by GDPR compl
 ## Verification
 
 ```bash
-scripts/gate fast   # prettier --check, eslint --max-warnings=0, tsc --noEmit, bun run validate
+scripts/gate fast   # prettier --check, eslint --max-warnings=0, tsc --noEmit, bun run validate, bun run check:migrations
 bun run build       # needs DATABASE_URL (reads the database for the sitemap and model pages)
 ```
 
