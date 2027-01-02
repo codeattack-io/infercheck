@@ -42,6 +42,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     needs: migrate
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      PRODUCTION_URL: https://infercheck.eu
 
     steps:
       - name: Checkout
@@ -55,5 +58,65 @@ jobs:
       - name: Install Vercel CLI
         run: bun install -g vercel@65
 
-      - name: Deploy to Vercel
-        run: vercel deploy --prod --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Remember the live deployment
+        id: previous
+        run: |
+          url=$(curl -sf -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v13/deployments/${PRODUCTION_URL#https://}?teamId=$VERCEL_ORG_ID" | jq -r .url)
+          test -n "$url" && test "$url" != null
+          echo "url=https://$url" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy to Vercel without the domain
+        id: deploy
+        run: |
+          url=$(vercel deploy --prod --skip-domain --yes --token="$VERCEL_TOKEN")
+          test -n "$url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test before the switch
+        env:
+          BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          test -n "$BYPASS" || { echo "::error::VERCEL_AUTOMATION_BYPASS_SECRET is not set"; exit 1; }
+          .github/scripts/smoke.sh "${{ steps.deploy.outputs.url }}" ||
+            { echo "::error::Smoke test failed, the previous version stays live"; exit 1; }
+
+      # NOTE: `vercel promote` can fail with "User not found" for a deploy token; the REST endpoint works.
+      - name: Switch the domain
+        run: .github/scripts/vercel-promote.sh "${{ steps.deploy.outputs.url }}" "${PRODUCTION_URL#https://}"
+
+      - name: Smoke test on the domain
+        id: live
+        run: |
+          for attempt in 1 2 3; do
+            .github/scripts/smoke.sh "$PRODUCTION_URL" && exit 0
+            echo "attempt $attempt failed"
+            sleep 20
+          done
+          exit 1
+
+      - name: Roll back to the previous deployment
+        if: failure() && steps.live.outcome == 'failure'
+        run: |
+          .github/scripts/vercel-promote.sh "${{ steps.previous.outputs.url }}" "${PRODUCTION_URL#https://}"
+          echo "::error::Smoke test on $PRODUCTION_URL failed, rolled back to ${{ steps.previous.outputs.url }}"
+
+  alert:
+    name: Alert
+    runs-on: ubuntu-latest
+    needs: [migrate, deploy]
+    if: failure()
+    permissions:
+      issues: write
+
+    steps:
+      - name: Open an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create deploy-failed --color B60205 --description "Deploy on main failed" 2>/dev/null || true
+          gh issue create --label deploy-failed \
+            --title "Deploy failed: ${GITHUB_SHA::7}" \
+            --body "@carlonoelle The deploy of ${GITHUB_SHA::7} failed: $RUN_URL"
