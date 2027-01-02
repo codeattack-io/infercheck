@@ -9,6 +9,7 @@ fast() {
   bun run lint --max-warnings=0
   bunx tsc --noEmit
   bun run validate
+  bun run check:migrations
 }
 
 full() {

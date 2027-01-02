@@ -17,7 +17,7 @@ A neutral, multi-vendor directory of AI inference providers tagged by GDPR compl
 ## Verification
 
 ```bash
-scripts/gate fast   # prettier --check, eslint --max-warnings=0, tsc --noEmit, bun run validate
+scripts/gate fast   # prettier --check, eslint --max-warnings=0, tsc --noEmit, bun run validate, bun run check:migrations
 bun run build       # needs DATABASE_URL (reads the database for the sitemap and model pages)
 ```
 
@@ -62,6 +62,8 @@ The generated SQL in `drizzle/` is committed to the repo as an audit trail — b
 ## Maintenance
 
 - `docs/dependency-care.md` — read by the `dependency-care` skill; update it when the deploy, CI, smoke test or a runtime changes.
+
+<!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
 

@@ -139,7 +139,7 @@ Commands that write to the database (`sync:models` without `--dry-run`, `db:migr
 
 **`ci.yml`** runs on pull requests only. Bun is pinned to one version.
 
-- `check`: `prettier --check .`, `eslint --max-warnings=0`, `tsc --noEmit`, `bun run validate`.
+- `check`: `prettier --check .`, `eslint --max-warnings=0`, `tsc --noEmit`, `bun run validate`, then two migration checks: `drizzle-kit generate` must write nothing, and `bun run check:migrations` must pass.
 - `build`: `bun run build` with `DATABASE_URL` set from `DATABASE_URL_DEV`. Skipped for pull requests from forks, which get no secrets.
 
 **`deploy.yml`** runs on pushes to `main` and on manual dispatch, with runs queued one after another instead of cancelled:
@@ -148,15 +148,15 @@ Commands that write to the database (`sync:models` without `--dry-run`, `db:migr
 2. `deploy`, only after `migrate` succeeded: builds with `vercel deploy --prod --skip-domain`, smoke-tests the deployment URL, switches the domain, smoke-tests it and promotes the previous deployment if that fails.
 3. `alert`, when one of them failed: opens an issue labelled `deploy-failed`.
 
-**`renovate.yml`** runs self-hosted Renovate every night at 01:00 UTC, on edits of the dependency dashboard issue or Renovate pull requests, and on manual dispatch. It authenticates as a GitHub App (variable `RENOVATE_APP_CLIENT_ID`, secret `RENOVATE_APP_PRIVATE_KEY`). `.github/renovate.json` configures it:
+**`renovate.yml`** runs self-hosted Renovate every night at 01:17 UTC, on edits of the dependency dashboard issue or Renovate pull requests, and on manual dispatch. It authenticates as a GitHub App (variable `RENOVATE_APP_CLIENT_ID`, secret `RENOVATE_APP_PRIVATE_KEY`). `.github/renovate.json` configures it:
 
-- New branches open only on Monday before 08:00 (Europe/Berlin); the nightly runs rebase open pull requests and merge the green ones.
+- New branches open only on Monday (Europe/Berlin); the nightly runs rebase open pull requests and merge the green ones.
 - Patch, minor, pin and digest updates automerge once checks pass, except Drizzle minors; majors and Drizzle minors wait for the weekly dependency-care pass.
-- `minimumReleaseAge` of 3 days; lockfile maintenance and vulnerability alerts automerge, vulnerability alerts at any time.
+- `minimumReleaseAge` of 3 days; lockfile maintenance and vulnerability alerts automerge, vulnerability alerts at any time. Lockfile maintenance skips Renovate's age check; `minimumReleaseAge` in `bunfig.toml` makes Bun resolve only versions at least 3 days old.
 - Grouping: all patch updates, Next.js/React, Drizzle, AI SDK, Sentry, TypeScript and types.
 - Version caps for `eslint` (below 10), `typescript` (below 6.1) and `dotenv-expand`, each with its reason in the rule.
 
-Two scheduled agent passes do the rest (see `## Dependency care` in `AGENTS.md`): a weekly pass on Tuesday night reviews and merges the Renovate pull requests left open, a monthly pass on the 2nd covers runtimes, pins, audits and the Renovate machinery itself. Whatever needs a decision gets the label `needs-decision` and a comment with numbered questions.
+Two scheduled agent passes do the rest (see [dependency-care.md](dependency-care.md)): a weekly pass on Tuesday night reviews and merges the Renovate pull requests left open, a monthly pass on the 2nd covers runtimes, pins, audits and the Renovate machinery itself. Whatever needs a decision gets the label `needs-decision` and a comment with numbered questions.
 
 ## Scripts
 
@@ -169,6 +169,7 @@ All run with Bun.
 | `bun run sync:models` / `sync:models:dry`                   | `scripts/sync-models.ts`         | Run the model sync, optionally `--provider=<adapter>`; the dry run only logs                                                                                       |
 | `bun run research:providers` / `research:provider <slug>`   | `scripts/research-providers.ts`  | Fill stub files with an AI-drafted compliance profile (`verifiedBy: "ai_draft"`)                                                                                   |
 | `bun run translate:providers` / `translate:provider <slug>` | `scripts/translate-providers.ts` | Write German translations of the free-text fields into `translations.de`                                                                                           |
+| `bun run check:migrations`                                  | `scripts/check-migrations.ts`    | Fail on a migration that drops, renames, retypes or requires a column, or rewrites data                                                                            |
 | `bun run db:generate`, `db:migrate`, `db:studio`            | `drizzle.config.ts`              | Drizzle Kit: generate migrations, apply them, browse the database                                                                                                  |
-| `scripts/gate fast`                                         | `scripts/gate`                   | `prettier --check .`, `eslint --max-warnings=0`, `tsc --noEmit`, `bun run validate`; no network, no database                                                       |
+| `scripts/gate fast`                                         | `scripts/gate`                   | `prettier --check .`, `eslint --max-warnings=0`, `tsc --noEmit`, `bun run validate`, `bun run check:migrations`; no network, no database                           |
 | `scripts/gate full`                                         | `scripts/gate`                   | `fast`, then `bun run build` against `DATABASE_URL_DEV` if set, otherwise `DATABASE_URL` (from `.env.local` if present); fails if the build logs `MISSING_MESSAGE` |
