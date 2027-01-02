@@ -1,0 +1,3 @@
+[install]
+# Seconds (3 days), the same value as minimumReleaseAge in .github/renovate.json.
+minimumReleaseAge = 259200
