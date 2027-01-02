@@ -18,9 +18,11 @@
   "minimumReleaseAge": "3 days",
 
   "lockFileMaintenance": {
+    "description": "Lockfile updates carry no release timestamp, so the age check would stay pending forever; bunfig.toml enforces the 3 days instead",
     "enabled": true,
     "automerge": true,
-    "schedule": ["* * * * 1"]
+    "schedule": ["* * * * 1"],
+    "minimumReleaseAge": null
   },
 
   "vulnerabilityAlerts": {

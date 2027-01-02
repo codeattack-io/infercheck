@@ -147,11 +147,11 @@ Commands that write to the database (`sync:models` without `--dry-run`, `db:migr
 1. `migrate`: `bun run db:migrate` against the production database (`environment: production`).
 2. `deploy`: `vercel deploy --prod`, only after `migrate` succeeded.
 
-**`renovate.yml`** runs self-hosted Renovate every night at 01:00 UTC, on edits of the dependency dashboard issue or Renovate pull requests, and on manual dispatch. It authenticates as a GitHub App (variable `RENOVATE_APP_CLIENT_ID`, secret `RENOVATE_APP_PRIVATE_KEY`). `.github/renovate.json` configures it:
+**`renovate.yml`** runs self-hosted Renovate every night at 01:17 UTC, on edits of the dependency dashboard issue or Renovate pull requests, and on manual dispatch. It authenticates as a GitHub App (variable `RENOVATE_APP_CLIENT_ID`, secret `RENOVATE_APP_PRIVATE_KEY`). `.github/renovate.json` configures it:
 
-- New branches open only on Monday before 08:00 (Europe/Berlin); the nightly runs rebase open pull requests and merge the green ones.
+- New branches open only on Monday (Europe/Berlin); the nightly runs rebase open pull requests and merge the green ones.
 - Patch, minor, pin and digest updates automerge once checks pass, except Drizzle minors; majors and Drizzle minors wait for the weekly dependency-care pass.
-- `minimumReleaseAge` of 3 days; lockfile maintenance and vulnerability alerts automerge, vulnerability alerts at any time.
+- `minimumReleaseAge` of 3 days; lockfile maintenance and vulnerability alerts automerge, vulnerability alerts at any time. Lockfile maintenance skips Renovate's age check; `minimumReleaseAge` in `bunfig.toml` makes Bun resolve only versions at least 3 days old.
 - Grouping: all patch updates, Next.js/React, Drizzle, AI SDK, Sentry, TypeScript and types.
 - Version caps for `eslint` (below 10), `typescript` (below 6.1) and `dotenv-expand`, each with its reason in the rule.
 
