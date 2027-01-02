@@ -131,7 +131,7 @@ Names only; values live in `.env.local` (never committed), the Vercel project, a
 | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`                            | instrumentation                  | Optional; unset disables error monitoring. The public one is needed at build time |
 | `SENTRY_URL`, `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` | `next.config.ts`                 | Source map upload; all four must be set or the upload is skipped                  |
 
-GitHub Actions secrets used by the workflows: `DATABASE_URL` (deploy, in the `production` environment), `DATABASE_URL_DEV` (CI build), `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `RENOVATE_APP_PRIVATE_KEY`; repository variable `RENOVATE_APP_CLIENT_ID`.
+GitHub Actions secrets used by the workflows: `DATABASE_URL` (deploy, in the `production` environment), `DATABASE_URL_DEV` (CI build), `VERCEL_TOKEN`, `VERCEL_AUTOMATION_BYPASS_SECRET` (smoke test before the switch), `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `RENOVATE_APP_PRIVATE_KEY`; repository variable `RENOVATE_APP_CLIENT_ID`.
 
 Commands that write to the database (`sync:models` without `--dry-run`, `db:migrate`) change whatever `DATABASE_URL` points at.
 
@@ -145,7 +145,8 @@ Commands that write to the database (`sync:models` without `--dry-run`, `db:migr
 **`deploy.yml`** runs on pushes to `main` and on manual dispatch, with runs queued one after another instead of cancelled:
 
 1. `migrate`: `bun run db:migrate` against the production database (`environment: production`).
-2. `deploy`: `vercel deploy --prod`, only after `migrate` succeeded.
+2. `deploy`, only after `migrate` succeeded: builds with `vercel deploy --prod --skip-domain`, smoke-tests the deployment URL, switches the domain, smoke-tests it and promotes the previous deployment if that fails.
+3. `alert`, when one of them failed: opens an issue labelled `deploy-failed`.
 
 **`renovate.yml`** runs self-hosted Renovate every night at 01:17 UTC, on edits of the dependency dashboard issue or Renovate pull requests, and on manual dispatch. It authenticates as a GitHub App (variable `RENOVATE_APP_CLIENT_ID`, secret `RENOVATE_APP_PRIVATE_KEY`). `.github/renovate.json` configures it:
 
